@@ -1,1 +1,105 @@
-yo
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ImmoWalker Virtual Tour</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5/index.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5/index.min.css">
+
+  <style>
+    html, body, #viewer {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js",
+      "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5/index.module.js",
+      "@photo-sphere-viewer/virtual-tour-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/virtual-tour-plugin@5/index.module.js"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <div id="viewer"></div>
+
+  <script type="module">
+    import { Viewer } from '@photo-sphere-viewer/core';
+    import { VirtualTourPlugin } from '@photo-sphere-viewer/virtual-tour-plugin';
+
+    const viewer = new Viewer({
+      container: document.querySelector('#viewer'),
+      navbar: ['zoom', 'fullscreen'],
+      defaultZoomLvl: 30,
+
+      plugins: [
+        VirtualTourPlugin.withConfig({
+          positionMode: 'manual',
+          renderMode: '3d',
+          preload: true,
+          startNodeId: '01',
+
+          nodes: [
+            {
+              id: '01',
+              panorama: './01.jpg',
+              links: [
+                {
+                  nodeId: '02',
+                  position: {
+                    yaw: '0deg',
+                    pitch: '-20deg'
+                  }
+                }
+              ]
+            },
+            {
+              id: '02',
+              panorama: './02.jpg',
+              links: [
+                {
+                  nodeId: '01',
+                  position: {
+                    yaw: '180deg',
+                    pitch: '-20deg'
+                  }
+                },
+                {
+                  nodeId: '03',
+                  position: {
+                    yaw: '0deg',
+                    pitch: '-20deg'
+                  }
+                }
+              ]
+            },
+            {
+              id: '03',
+              panorama: './03.jpg',
+              links: [
+                {
+                  nodeId: '02',
+                  position: {
+                    yaw: '180deg',
+                    pitch: '-20deg'
+                  }
+                }
+              ]
+            }
+          ]
+        })
+      ]
+    });
+  </script>
+</body>
+</html>
