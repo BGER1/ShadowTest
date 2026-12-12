@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,79 +34,172 @@
   <div id="viewer"></div>
 
   <script type="module">
+
     import { Viewer } from '@photo-sphere-viewer/core';
     import { VirtualTourPlugin } from '@photo-sphere-viewer/virtual-tour-plugin';
 
+
+    // ========================================
+    // 1. STARTING CAMERA VIEWS
+    // ========================================
+
+    const startingViews = {
+
+      '01': {
+        yaw: '180deg',
+        pitch: '0deg'
+      },
+
+      '02': {
+        yaw: '90deg',
+        pitch: '0deg'
+      },
+
+      '03': {
+        yaw: '270deg',
+        pitch: '0deg'
+      }
+
+    };
+
+
+    // ========================================
+    // 2. PANORAMAS AND NAVIGATION ARROWS
+    // ========================================
+
+    const nodes = [
+
+      // PANORAMA 01
+
+      {
+        id: '01',
+        panorama: './01.jpeg',
+
+        links: [
+          {
+            nodeId: '02',
+            position: {
+              yaw: '0deg',
+              pitch: '-20deg'
+            }
+          }
+        ]
+      },
+
+
+      // PANORAMA 02
+
+      {
+        id: '02',
+        panorama: './02.jpeg',
+
+        links: [
+          {
+            nodeId: '01',
+            position: {
+              yaw: '180deg',
+              pitch: '-20deg'
+            }
+          },
+          {
+            nodeId: '03',
+            position: {
+              yaw: '0deg',
+              pitch: '-20deg'
+            }
+          }
+        ]
+      },
+
+
+      // PANORAMA 03
+
+      {
+        id: '03',
+        panorama: './03.jpeg',
+
+        links: [
+          {
+            nodeId: '02',
+            position: {
+              yaw: '180deg',
+              pitch: '-20deg'
+            }
+          }
+        ]
+      }
+
+    ];
+
+
+    // ========================================
+    // 3. VIEWER SETTINGS
+    // ========================================
+
     const viewer = new Viewer({
+
       container: document.querySelector('#viewer'),
+
       navbar: ['zoom', 'fullscreen'],
+
       defaultZoomLvl: 30,
 
+      defaultYaw: startingViews['01'].yaw,
+      defaultPitch: startingViews['01'].pitch,
+
       plugins: [
+
         VirtualTourPlugin.withConfig({
+
           positionMode: 'manual',
           renderMode: '3d',
+
           preload: true,
+
           startNodeId: '01',
 
-          nodes: [
-            {
-              id: '01',
-              panorama: './01.jpeg',
-              links: [
-                {
-                  nodeId: '02',
-                  position: {
-                    yaw: '192deg',
-                    pitch: '-44deg'
-                  }
-                }
-              ]
-            },
-            {
-              id: '02',
-              panorama: './02.jpeg',
-              links: [
-                {
-                  nodeId: '01',
-                  position: {
-                    yaw: '323deg',
-                    pitch: '-42deg'
-                  }
-                },
-                {
-                  nodeId: '03',
-                  position: {
-                    yaw: '0deg',
-                    pitch: '-20deg'
-                  }
-                }
-              ]
-            },
-            {
-              id: '03',
-              panorama: './03.jpeg',
-              links: [
-                {
-                  nodeId: '02',
-                  position: {
-                    yaw: '180deg',
-                    pitch: '-20deg'
-                  }
-                }
-              ]
-            }
-          ]
-        })
-      ]
-    });
-    
-viewer.addEventListener('click', ({ data }) => {
-    const yaw = (data.yaw * 180 / Math.PI).toFixed(2);
-    const pitch = (data.pitch * 180 / Math.PI).toFixed(2);
+          nodes: nodes
 
-    console.log(`yaw: '${yaw}deg', pitch: '${pitch}deg'`);
-});
+        })
+
+      ]
+
+    });
+
+
+    // ========================================
+    // 4. APPLY INDIVIDUAL STARTING VIEWS
+    // ========================================
+
+    const tour = viewer.getPlugin(VirtualTourPlugin);
+
+    tour.addEventListener('node-changed', ({ node }) => {
+
+      const view = startingViews[node.id];
+
+      if (view) {
+        viewer.rotate(view);
+      }
+
+      console.log('Current panorama:', node.id);
+
+    });
+
+
+    // ========================================
+    // 5. MOUSE CLICK COORDINATE DETECTOR
+    // ========================================
+
+    viewer.addEventListener('click', ({ data }) => {
+
+      const yaw = (data.yaw * 180 / Math.PI).toFixed(2);
+      const pitch = (data.pitch * 180 / Math.PI).toFixed(2);
+
+      console.log(
+        `yaw: '${yaw}deg', pitch: '${pitch}deg'`
+      );
+
+    });
 
   </script>
 </body>
