@@ -100,6 +100,14 @@
         })
       ]
     });
+    
+viewer.addEventListener('click', ({ data }) => {
+    const yaw = (data.yaw * 180 / Math.PI).toFixed(2);
+    const pitch = (data.pitch * 180 / Math.PI).toFixed(2);
+
+    console.log(`yaw: '${yaw}deg', pitch: '${pitch}deg'`);
+});
+
   </script>
 </body>
 </html>
